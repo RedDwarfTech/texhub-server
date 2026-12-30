@@ -9,7 +9,7 @@ use std::io;
 use std::path::Path;
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Instant, SystemTime};
-use zip::{write::FileOptions, ZipWriter};
+use zip::{write::SimpleFileOptions, ZipWriter};
 
 static PROJECT_ZIP_LOCKS: LazyLock<Mutex<HashMap<String, Arc<Mutex<()>>>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
@@ -134,7 +134,7 @@ fn visit_folder(
                 file_name.as_str(),
             ]);
             let mut file = File::open(&file_path)?;
-            let options: FileOptions<'_, ()> = FileOptions::default()
+            let options = SimpleFileOptions::default()
                 .compression_method(zip::CompressionMethod::Deflated)
                 .unix_permissions(0o755);
             zip.start_file(zip_path, options)?;

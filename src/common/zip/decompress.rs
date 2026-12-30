@@ -19,11 +19,15 @@ pub fn exact_upload_zip(input_path: &str, output_path: &str) -> Result<(), io::E
     }
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
-        let out_path = format!("{}/{}", output_path, file.name());
+        let file_name = file
+            .name()
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?
+            .into_owned();
+        let out_path = format!("{}/{}", output_path, file_name);
         let outpath = PathBuf::from(out_path);
         let comment = file.comment();
         if !comment.is_empty() {}
-        if file.name().ends_with('/') {
+        if file_name.ends_with('/') {
             fs::create_dir_all(&outpath).map_err(|e| {
                 error!("Could not create dir,{}", e);
                 e
